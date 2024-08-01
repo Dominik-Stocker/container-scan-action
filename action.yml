@@ -1,0 +1,41 @@
+name: Container Security Scan
+description: Scan container images for vulnerabilities using Trivy and/or Grype
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  image:
+    description: Container image to scan
+    required: true
+  severity:
+    description: Severity levels to report
+    default: CRITICAL,HIGH
+  scanner:
+    description: Scanner to use (trivy, grype, both)
+    default: trivy
+  fail-on-vuln:
+    description: Fail the action if vulnerabilities are found
+    default: "true"
+  output-format:
+    description: Output format (table, json, sarif)
+    default: table
+
+outputs:
+  vuln-count:
+    description: Number of vulnerabilities found
+  sarif-file:
+    description: Path to SARIF output file
+
+runs:
+  using: composite
+  steps:
+    - name: Run scan
+      shell: bash
+      run: ${{ github.action_path }}/scripts/scan.sh
+      env:
+        INPUT_IMAGE: ${{ inputs.image }}
+        INPUT_SEVERITY: ${{ inputs.severity }}
+        INPUT_SCANNER: ${{ inputs.scanner }}
+        INPUT_FAIL_ON_VULN: ${{ inputs.fail-on-vuln }}
+        INPUT_OUTPUT_FORMAT: ${{ inputs.output-format }}
